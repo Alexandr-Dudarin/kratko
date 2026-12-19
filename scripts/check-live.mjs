@@ -6,20 +6,23 @@ if (url.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(url.hostna
 
 const cases = [
   {
-    label: "Дата релиза не стала дедлайном",
+    label: "В резюме только решение о выпуске, у задач нет сроков",
     text: "Договорились выпустить первую версию в пятницу. Аня подготовит макет, Борис проверит форму.",
     check: ({ summary, tasks }) =>
       /пятниц/i.test(summary) &&
+      !/макет|форму|Аня|Борис/i.test(summary) &&
       tasks.length === 2 &&
       tasks.some((t) => t.owner === "Аня" && /макет/i.test(t.action)) &&
       tasks.some((t) => t.owner === "Борис" && /форм/i.test(t.action)) &&
       tasks.every((t) => t.deadline === null),
   },
   {
-    label: "Есть персональный срок и поручение без ответственного",
-    text: "Показ клиенту в пятницу. Вера до среды пришлёт смету. Решили также обновить инструкцию. Кто это сделает, пока не договорились.",
-    check: ({ tasks }) =>
-      tasks.length === 2 &&
+    label: "Общая дата в одной фразе с поручением, личный срок и задача без ответственного",
+    text: "Релиз в пятницу, а Аня подготовит макет. Вера до среды пришлёт смету. Решили также обновить инструкцию. Кто это сделает, пока не договорились.",
+    check: ({ summary, tasks }) =>
+      /пятниц/i.test(summary) &&
+      tasks.length === 3 &&
+      tasks.some((t) => t.owner === "Аня" && t.deadline === null && /макет/i.test(t.action)) &&
       tasks.some((t) => t.owner === "Вера" && /сред/i.test(t.deadline) && /смет/i.test(t.action)) &&
       tasks.some((t) => t.owner === null && t.deadline === null && /инструкц/i.test(t.action)),
   },

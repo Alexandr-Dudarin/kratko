@@ -39,6 +39,73 @@ test("дата из соседнего предложения в слишком 
   assert.equal(actual.tasks[0].deadline, null);
 });
 
+test("резюме сохраняет решение без дословного повтора поручений", () => {
+  const boris = { ...task, owner: "Борис", action: "Проверить форму", quote: "Борис проверит форму" };
+  for (const repeated of [
+    "Аня подготовит макет, Борис проверит форму.",
+    "Аня подготовит макет. Борис проверит форму.",
+    "Аня подготовит макет, а Борис проверит форму.",
+    "Аня подготовит макет и Борис проверит форму.",
+  ]) {
+    const result = verifyMeeting({ summary: summary + " " + repeated, tasks: [task, boris] }, EXAMPLE);
+    assert.equal(result.summary, summary);
+    assert.equal(result.tasks.length, 2);
+  }
+});
+
+test("сохраняем единственный итог и предложения с новой информацией", () => {
+  for (const text of [
+    "Аня подготовит макет.",
+    "Релиз в пятницу. Аня подготовит макет, бюджет ещё обсуждают.",
+  ]) {
+    assert.equal(verifyMeeting({ summary: text, tasks: [task] }, text).summary, text);
+  }
+});
+
+test("дата релиза в другой части той же фразы не становится сроком задачи", () => {
+  for (const quote of [
+    "Релиз в пятницу, а Аня подготовит макет",
+    "Аня подготовит макет, релиз в пятницу",
+    "Показ в пятницу; Аня подготовит макет",
+    "Показ в пятницу и Аня подготовит макет",
+    "Релиз в пятницу — Аня подготовит макет",
+  ]) {
+    const result = verifyMeeting({ summary, tasks: [{ ...task, quote }] }, quote);
+    assert.equal(result.tasks[0].deadline, null, quote);
+    assert.equal(result.tasks[0].owner, "Аня");
+  }
+});
+
+test("различаем явный срок исполнителя и дату общего показа в длинной цитате", () => {
+  const quote = "Показ в пятницу, а Аня подготовит макет до среды";
+  for (const deadline of ["в пятницу", "до среды"]) {
+    const result = verifyMeeting({ summary, tasks: [{ ...task, deadline, quote }] }, quote);
+    assert.equal(result.tasks[0].deadline, deadline === "до среды" ? deadline : null);
+  }
+});
+
+test("для поручения без исполнителя нужна однозначная цитата со сроком", () => {
+  const quote = "Релиз в пятницу, нужно подготовить макет";
+  const result = verifyMeeting({ summary, tasks: [{ ...task, quote, owner: null }] }, quote);
+  assert.equal(result.tasks[0].deadline, null);
+});
+
+test("обращение по имени и однородные действия сохраняют личный срок", () => {
+  for (const quote of ["Аня, подготовь макет в пятницу", "Аня подготовит и отправит макет в пятницу"]) {
+    const result = verifyMeeting({ summary, tasks: [{ ...task, quote }] }, quote);
+    assert.equal(result.tasks[0].deadline, "в пятницу");
+  }
+});
+
+test("в одной реплике у каждого исполнителя свой срок", () => {
+  const quote = "Аня подготовит макет к среде, Борис проверит форму в пятницу";
+  const tasks = [
+    { ...task, quote },
+    { ...task, action: "Проверить форму", owner: "Борис", quote },
+  ];
+  assert.deepEqual(verifyMeeting({ summary, tasks }, quote).tasks.map((t) => t.deadline), [null, "в пятницу"]);
+});
+
 test("личный срок сохраняется, даже когда имя исполнителя отсутствует", () => {
   const quote = "Нужно проверить форму до среды";
   const result = verifyMeeting(

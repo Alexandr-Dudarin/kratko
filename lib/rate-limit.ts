@@ -10,16 +10,16 @@ export function limits(visitor: string, now: Date) {
   const day = utc.slice(0, 10);
   const minute = utc.slice(0, 16);
   return [
-    { bucket: "all", max: 40, error: "Лимит этой демонстрации исчерпан. Свяжитесь с владельцем приложения." },
-    { bucket: "day:" + day, max: 20, error: "Общий лимит на сегодня исчерпан. Попробуйте завтра." },
+    { bucket: "all", max: 50, error: "Лимит этой демонстрации исчерпан. Свяжитесь с владельцем приложения." },
+    { bucket: "day:" + day, max: 25, error: "Общий лимит на сегодня исчерпан. Попробуйте завтра." },
     {
       bucket: visitor + ":" + day,
-      max: 10,
+      max: 12,
       error: "Достигнут дневной лимит для вашей сети. Попробуйте завтра.",
     },
     {
       bucket: visitor + ":" + minute,
-      max: 3,
+      max: 4,
       error: "Слишком много запросов подряд. Повторите через минуту.",
     },
   ];
