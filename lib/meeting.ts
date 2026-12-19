@@ -8,9 +8,6 @@ export function checkTranscript(text: string) {
   if (text.length > LIMIT) return OVER_LIMIT;
 }
 
-export const EXAMPLE =
-  "Договорились выпустить первую версию в пятницу. Аня подготовит макет, Борис проверит форму.";
-
 export type Task = {
   action: string;
   owner: string | null;

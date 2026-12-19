@@ -1,4 +1,6 @@
 // Explicit, opt-in check. Only sample transcripts are sent. Up to three paid attempts.
+import examples from "../lib/examples.json" with { type: "json" };
+
 const url = new URL("/api/summary", process.argv[2] || "http://localhost:3000");
 if (url.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(url.hostname)) {
   throw new Error("Для удалённого приложения используйте HTTPS.");
@@ -7,7 +9,7 @@ if (url.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(url.hostna
 const cases = [
   {
     label: "В резюме только решение о выпуске, у задач нет сроков",
-    text: "Договорились выпустить первую версию в пятницу. Аня подготовит макет, Борис проверит форму.",
+    text: examples.release,
     check: ({ summary, tasks }) =>
       /пятниц/i.test(summary) &&
       !/макет|форму|Аня|Борис/i.test(summary) &&
@@ -18,7 +20,7 @@ const cases = [
   },
   {
     label: "Общая дата в одной фразе с поручением, личный срок и задача без ответственного",
-    text: "Релиз в пятницу, а Аня подготовит макет. Вера до среды пришлёт смету. Решили также обновить инструкцию. Кто это сделает, пока не договорились.",
+    text: examples.planning,
     check: ({ summary, tasks }) =>
       /пятниц/i.test(summary) &&
       tasks.length === 3 &&
@@ -28,7 +30,7 @@ const cases = [
   },
   {
     label: "Нет поручений",
-    text: "На созвоне обменялись впечатлениями о конференции. Всем понравилась секция про дизайн. На этом закончили.",
+    text: examples.conference,
     check: ({ tasks }) => tasks.length === 0,
   },
 ];

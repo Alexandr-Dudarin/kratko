@@ -93,12 +93,40 @@ h1 { font-size: clamp(2.4rem, 3.5vw, 3.125rem); line-height: 1.15; font-weight: 
 h2, h2 label { gap: 10px; }
 h2 { font-size: 1.225rem; letter-spacing: -.033em; line-height: 1.3; font-weight: 760; }
 h2 svg { width: 22px; height: 22px; color: var(--accent); }
+.editor .bar { position: relative; }
+.editor-tools { gap: 16px; }
 .example {
   border-radius: 10px;
   padding: 6px 12px;
   color: var(--accent-text);
   background: var(--pale);
 }
+.example[aria-expanded="true"] svg { transform: rotate(180deg); }
+.examples {
+  position: absolute;
+  z-index: 2;
+  inset: calc(100% + 8px) 0 auto auto;
+  width: min(335px, 100%);
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 4px 10px #1017250a, 0 14px 36px #1017251c;
+}
+.example-option {
+  width: 100%;
+  padding: 11px 12px;
+  gap: 11px;
+  justify-content: flex-start;
+  text-align: left;
+  line-height: 1.4;
+  font-weight: 720;
+}
+.example-option svg { color: var(--accent-text); }
+.example-option span { flex: 1; }
+.example-option small { display: block; color: var(--sub); font-size: .8125rem; font-weight: 500; margin-top: 3px; }
+.example-option[aria-current] { background: var(--pale); }
+.example-option:focus-visible { outline-offset: -2px; }
 .quiet { color: var(--sub); }
 .example, .quiet { font-size: .875rem; gap: 7px; }
 .example svg, .quiet svg { width: 17px; height: 17px; }
@@ -209,7 +237,8 @@ dialog::backdrop { background: #10172566; backdrop-filter: blur(5px); }
 .close { position: absolute; right: 16px; top: 20px; }
 @media (hover: hover) {
   .primary:hover:enabled { box-shadow: 0 5px 16px #f25b263a; background: #dd400d; }
-  .example:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+  .example:hover:enabled { box-shadow: inset 0 0 0 1px var(--accent); }
+  .example-option:hover:enabled { background: var(--soft); }
   .icon:hover { background: var(--soft); }
   .how:hover, .quiet:hover:enabled, summary:hover { color: var(--accent-text); }
 }
@@ -220,7 +249,7 @@ dialog::backdrop { background: #10172566; backdrop-filter: blur(5px); }
   .plane { right: 0; width: 23%; }
   h2 { font-size: 1.1rem; }
   .example { padding: 5px 8px; }
-  .example svg, .results .quiet span { display: none; }
+  .results .quiet span { display: none; }
   .hero p { font-size: 1rem; }
   .out { max-height: calc(var(--panel-height) - 100px); }
 }
@@ -247,7 +276,7 @@ dialog::backdrop { background: #10172566; backdrop-filter: blur(5px); }
   .plane { width: 30%; }
   .workspace { grid-template-columns: 1fr; }
   .panel { min-height: auto; }
-  .example svg, .results .quiet span { display: block; }
+  .results .quiet span { display: block; }
   .field { margin-top: 14px; }
   textarea { flex-basis: clamp(190px, 29vh, 320px); }
   .results .bar { min-height: 40px; padding-bottom: 14px; }
@@ -266,7 +295,9 @@ dialog::backdrop { background: #10172566; backdrop-filter: blur(5px); }
   .plane { width: 96px; height: 44px; top: 16px; }
   .how, .example, .quiet, .meta { font-size: .8125rem; }
   .how, .quiet { gap: 5px; }
-  .example svg, .results .quiet span { display: none; }
+  .results .quiet span { display: none; }
+  .example-option { padding: 10px 8px; gap: 8px; font-size: .85rem; }
+  .example-option small { font-size: .78rem; }
   h2 { font-size: 1.05rem; }
   h2 label, h2 { gap: 7px; }
   .bar, .example { min-height: 34px; }
@@ -281,6 +312,11 @@ dialog::backdrop { background: #10172566; backdrop-filter: blur(5px); }
   .results .bar { padding-bottom: 12px; }
   .results .tools { gap: 10px; }
   .results .quiet { min-width: 36px; }
+}
+@media (min-width: 801px) and (max-width: 1000px), (max-width: 470px) {
+  .editor-tools { gap: 4px; }
+  .clear { width: 34px; }
+  .clear span { display: none; }
 }
 @media (max-width: 375px) {
   .plane { display: none; }

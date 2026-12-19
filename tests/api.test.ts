@@ -1,10 +1,12 @@
 import { test, afterEach, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { POST } from "../app/api/summary/route";
-import { EXAMPLE, LIMIT } from "../lib/meeting";
+import { LIMIT } from "../lib/meeting";
+import examples from "../lib/examples.json";
 import { summarize } from "../lib/model";
 import { ServiceError } from "../lib/service-error";
 
+const EXAMPLE = examples.release;
 const original = process.env;
 const network = globalThis.fetch;
 beforeEach(() => {

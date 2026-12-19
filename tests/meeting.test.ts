@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { asText, checkTranscript, EMPTY, EXAMPLE, LIMIT, NO_TASKS, OVER_LIMIT } from "../lib/meeting";
+import { asText, checkTranscript, EMPTY, LIMIT, NO_TASKS, OVER_LIMIT } from "../lib/meeting";
+import examples from "../lib/examples.json";
 import { verifyMeeting } from "../lib/evidence";
+
+const EXAMPLE = examples.release;
 
 test("пустой ввод, пробелы, ровно лимит и длинный текст", () => {
   for (const text of ["", " \n\t ", "\u00a0"]) assert.equal(checkTranscript(text), EMPTY);

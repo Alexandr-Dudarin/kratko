@@ -6,14 +6,15 @@ import {
   FileText,
   FileUp,
   LoaderCircle,
-  NotebookPen,
   RotateCcw,
   ShieldCheck,
   Sparkles,
   Trash2,
   Undo2,
 } from "lucide-react";
-import { checkTranscript, EXAMPLE, LIMIT, OVER_LIMIT, type Meeting } from "@/lib/meeting";
+import { checkTranscript, LIMIT, OVER_LIMIT, type Meeting } from "@/lib/meeting";
+import examples from "@/lib/examples.json";
+import { ExamplePicker } from "@/components/example-picker";
 import { Header } from "@/components/header";
 import { Plane } from "@/components/artwork";
 import { Results } from "@/components/results";
@@ -41,8 +42,13 @@ export default function Home() {
   }
 
   function replace(value: string) {
-    edit(value);
-    setUndo(text);
+    if (value !== text) {
+      // Keep the user's draft when switching between examples.
+      const sample = Object.values(examples).includes(text);
+      edit(value);
+      if (!text.trim() || sample) setUndo(undo || (value ? "" : text));
+      else setUndo(text);
+    }
     field.current?.focus();
   }
 
@@ -135,17 +141,22 @@ export default function Home() {
                   Текст встречи
                 </label>
               </h2>
-              {text.trim() ? (
-                <button type="button" className="quiet" disabled={pending} onClick={() => replace("")}>
-                  <Trash2 />
-                  Очистить
-                </button>
-              ) : (
-                <button type="button" className="example" onClick={() => replace(EXAMPLE)}>
-                  <NotebookPen />
-                  Вставить пример
-                </button>
-              )}
+              <div className="tools editor-tools">
+                {text.trim() && (
+                  <button
+                    type="button"
+                    className="quiet clear"
+                    aria-label="Очистить"
+                    title="Очистить"
+                    disabled={pending}
+                    onClick={() => replace("")}
+                  >
+                    <Trash2 />
+                    <span>Очистить</span>
+                  </button>
+                )}
+                <ExamplePicker value={text} disabled={pending} onSelect={replace} />
+              </div>
             </div>
             <div className={"field" + (error && !retry ? " invalid" : "")}>
               <textarea

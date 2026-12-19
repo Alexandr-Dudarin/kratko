@@ -4,8 +4,10 @@ import { test, afterEach } from "node:test";
 import { createElement } from "react";
 import { cleanup, render, fireEvent, screen, waitFor } from "@testing-library/react";
 import Home from "../app/page";
-import { EMPTY, EXAMPLE, NO_TASKS, LIMIT, OVER_LIMIT } from "../lib/meeting";
+import { EMPTY, NO_TASKS, LIMIT, OVER_LIMIT } from "../lib/meeting";
+import examples from "../lib/examples.json";
 
+const EXAMPLE = examples.release;
 const original = globalThis.fetch;
 afterEach(() => {
   cleanup();
@@ -14,6 +16,66 @@ afterEach(() => {
 const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 const field = () => screen.getByRole("textbox") as HTMLTextAreaElement;
 const fill = (value: string) => fireEvent.change(field(), { target: { value } });
+const picker = () => screen.getByRole("button", { name: "Примеры" }) as HTMLButtonElement;
+function choose(title: string) {
+  click("Примеры");
+  fireEvent.click(screen.getByRole("button", { name: new RegExp("^" + title) }));
+}
+
+test("примеры: выбор только подставляет текст, отправляется последний выбранный вариант", async () => {
+  const calls: string[] = [];
+  globalThis.fetch = async (_url, init) => {
+    calls.push(JSON.parse(String(init?.body)).text);
+    return Response.json({ summary: "Обсудили конференцию.", tasks: [] });
+  };
+  render(createElement(Home));
+  choose("Выпуск первой версии");
+  assert.equal(field().value, EXAMPLE);
+  assert.equal(document.activeElement, field());
+  choose("Макет, смета и инструкция");
+  assert.equal(field().value, examples.planning);
+  choose("После конференции");
+  assert.equal(field().value, examples.conference);
+  assert.equal(picker().getAttribute("aria-expanded"), "false");
+  assert.deepEqual(calls, []);
+  click("Подвести итоги");
+  await screen.findByText(NO_TASKS);
+  choose("После конференции");
+  assert.ok(screen.getByText(NO_TASKS));
+  choose("Выпуск первой версии");
+  assert.equal(screen.queryByText(NO_TASKS), null);
+  assert.deepEqual(calls, [examples.conference]);
+});
+
+test("примеры: при смене нескольких примеров можно вернуть свой текст", () => {
+  render(createElement(Home));
+  const draft = "Мой черновик\nсо второй строкой.";
+  fill(draft);
+  choose("После конференции");
+  choose("Макет, смета и инструкция");
+  click("Вернуть текст");
+  assert.equal(field().value, draft);
+  assert.equal(document.activeElement, field());
+});
+
+test("примеры: навигация с клавиатуры и закрытие без замены текста", () => {
+  render(createElement(Home));
+  fill("Исходный текст");
+  click("Примеры");
+  fireEvent.keyDown(picker(), { key: "ArrowUp" });
+  const last = screen.getByRole("button", { name: /^После конференции/ });
+  assert.equal(document.activeElement, last);
+  fireEvent.keyDown(last, { key: "ArrowDown" });
+  const first = screen.getByRole("button", { name: /^Выпуск первой версии/ });
+  assert.equal(document.activeElement, first);
+  fireEvent.keyDown(first, { key: "Escape" });
+  assert.equal(document.activeElement, picker());
+  assert.equal(picker().getAttribute("aria-expanded"), "false");
+  click("Примеры");
+  fireEvent.pointerDown(field());
+  assert.equal(picker().getAttribute("aria-expanded"), "false");
+  assert.equal(field().value, "Исходный текст");
+});
 
 test("форма: пустой, пробельный и слишком длинный текст не уходит на сервер", () => {
   let calls = 0;
@@ -45,7 +107,7 @@ test("форма: ошибка, повтор, цитаты, отметки и с
     });
   };
   render(createElement(Home));
-  click("Вставить пример");
+  choose("Выпуск первой версии");
   click("Подвести итоги");
   assert.equal((await screen.findByRole("alert")).textContent, "Сервис занят");
   assert.equal(field().value, EXAMPLE);
@@ -74,10 +136,12 @@ test("форма: загрузка, защита от дубля и отмена
   fireEvent.keyDown(field(), { key: "Enter", ctrlKey: true });
   assert.ok(screen.getByText("Собираем итоги…"));
   assert.ok(field().readOnly);
+  assert.ok(picker().disabled);
   fireEvent.submit(field().form!);
   assert.equal(calls, 1);
   click("Отменить");
   await waitFor(() => assert.ok(!field().readOnly));
+  assert.ok(!picker().disabled);
   assert.equal(field().value, EXAMPLE);
   assert.equal(screen.queryByRole("alert"), null);
 });
