@@ -49,7 +49,9 @@ export default function Home() {
       if (!text.trim() || sample) setUndo(undo || (value ? "" : text));
       else setUndo(text);
     }
-    field.current?.focus();
+    // Let touch users submit an example or file without opening the keyboard.
+    if (value && window.matchMedia("(pointer: coarse)").matches) field.current?.blur();
+    else field.current?.focus();
   }
 
   async function loadFile(event: ChangeEvent<HTMLInputElement>) {
@@ -82,6 +84,7 @@ export default function Home() {
     }
     const controller = new AbortController();
     active.current = controller;
+    if (window.matchMedia("(pointer: coarse)").matches) field.current?.blur();
     setError("");
     setRetry(false);
     setPending(true);
@@ -102,8 +105,7 @@ export default function Home() {
         return;
       }
       setResult(data);
-      if (window.matchMedia("(max-width: 800px)").matches) {
-        field.current?.blur();
+      if (window.matchMedia("(max-width: 800px), (max-height: 540px)").matches) {
         window.requestAnimationFrame(() => output.current?.scrollIntoView({ block: "start" }));
       }
     } catch {

@@ -22,6 +22,9 @@ export function ExamplePicker({ value, disabled, onSelect }: Props) {
 
   useEffect(() => {
     if (!open) return;
+    if (window.matchMedia("(max-height: 540px)").matches) {
+      root.current?.querySelector(".examples")?.scrollIntoView({ block: "nearest" });
+    }
     function closeOutside(event: Event) {
       if (!root.current?.contains(event.target as Node)) setOpen(false);
     }

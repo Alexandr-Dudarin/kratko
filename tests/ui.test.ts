@@ -58,6 +58,21 @@ test("примеры: при смене нескольких примеров м
   assert.equal(document.activeElement, field());
 });
 
+test("сенсорный экран: выбор примера и загрузка файла не переводят фокус в поле", async (t) => {
+  t.mock.method(window, "matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)" }));
+  const { container } = render(createElement(Home));
+  field().focus();
+  choose("Выпуск первой версии");
+  assert.equal(field().value, EXAMPLE);
+  assert.notEqual(document.activeElement, field());
+  const file = new File([examples.planning], "план.txt", { type: "text/plain" });
+  fireEvent.change(container.querySelector("input[type=file]")!, { target: { files: [file] } });
+  await waitFor(() => assert.equal(field().value, examples.planning));
+  assert.notEqual(document.activeElement, field());
+  click("Очистить");
+  assert.equal(document.activeElement, field());
+});
+
 test("примеры: навигация с клавиатуры и закрытие без замены текста", () => {
   render(createElement(Home));
   fill("Исходный текст");

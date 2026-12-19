@@ -29,23 +29,7 @@ export function Header() {
   return (
     <header className="top">
       <div className="wrap top-inner">
-        <div className="brand">
-          <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
-            <path
-              fill="#fa5523"
-              d="M3 13A10 10 0 0 1 13 3H27A10 10 0 0 1 37 13V25A10 10 0 0 1 27 35H16L8 39V34Q3 31 3 25Z"
-            />
-            <path
-              fill="none"
-              stroke="#fff"
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="m11 19 6 6 12-13"
-            />
-          </svg>
-          Кратко
-        </div>
+        <div className="brand">Кратко</div>
         <div className="tools">
           <button className="how" onClick={() => help.current?.showModal()}>
             <CircleHelp size={18} />
